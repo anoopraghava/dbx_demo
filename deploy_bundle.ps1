@@ -38,6 +38,6 @@ Write-Host "=== 2. Deploying DAB to '$Target' as Service Principal ($ClientId) =
 databricks bundle deploy -t $Target
 
 if ($RunServerlessJob) {
-    Write-Host "=== 3. Triggering Serverless Job (product_serverless_job) in '$Target' ===" -ForegroundColor Green
-    databricks bundle run product_serverless_job -t $Target
+    Write-Host "=== 3. Triggering Serverless Job (team1_medallion_job) in '$Target' ===" -ForegroundColor Green
+    databricks bundle run team1_medallion_job -t $Target
 }

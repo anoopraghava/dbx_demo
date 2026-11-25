@@ -1,0 +1,53 @@
+# =============================================================================
+# TEAM 1 (LANE 1 / SOURCE 1): MEDALLION PIPELINE (Bronze -> Silver -> Gold)
+# =============================================================================
+# Runs on Databricks Serverless Compute (`performance_target: STANDARD`).
+# - Task 1 (`bronze_to_silver`): Copies `product_category`, `product_inventory`,
+#   and `product_supplier` from `${var.catalog}.bronze` to `${var.catalog}.silver`.
+# - Task 2 (`silver_to_gold`): Copies `product_category`, `product_inventory`,
+#   and `product_supplier` from `${var.catalog}.silver` to `${var.catalog}.gold`.
+# =============================================================================
+
+resources:
+  jobs:
+    team1_medallion_job:
+      name: "team1_medallion_pipeline_${bundle.target}"
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: "ai-dev-kit"
+        team: "team1"
+        lane: "lane1"
+        target_catalog: "${var.catalog}"
+        compute_mode: "serverless"
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+
+      tasks:
+        - task_key: bronze_to_silver
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/bronze_to_silver.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--bronze-schema"
+              - "bronze"
+              - "--silver-schema"
+              - "silver"
+
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: bronze_to_silver
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/silver_to_gold.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--silver-schema"
+              - "silver"
+              - "--gold-schema"
+              - "gold"
