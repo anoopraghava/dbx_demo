@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="310" viewBox="0 0 940 310">
+  <defs>
+    <marker id="arrowBlue2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowAmber2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#d97706"/>
+    </marker>
+    <marker id="arrowDark2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#334155"/>
+    </marker>
+    <marker id="arrowRed2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="940" height="310" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="470" y="32" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">
+    Option 2 (Pure Option A): Linear Promotion (feature/* -&gt; integration/team* -&gt; dev -&gt; test -&gt; main)
+  </text>
+
+  <!-- Feature Branches -->
+  <rect x="20" y="68" width="146" height="68" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="93" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#1e3a8a">feature/team1_*</text>
+  <text x="93" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1d4ed8">Team 1 Features</text>
+
+  <rect x="20" y="182" width="146" height="68" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="93" y="212" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#78350f">feature/team2_*</text>
+  <text x="93" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#b45309">Team 2 Features</text>
+
+  <!-- Integration Branches -->
+  <rect x="202" y="68" width="160" height="68" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+  <text x="282" y="98" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#1e3a8a">integration/team1</text>
+  <text x="282" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1d4ed8">Team 1 Integration</text>
+
+  <rect x="202" y="182" width="160" height="68" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
+  <text x="282" y="212" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#78350f">integration/team2</text>
+  <text x="282" y="232" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#b45309">Team 2 Integration</text>
+
+  <!-- Dev Branch -->
+  <rect x="406" y="106" width="160" height="106" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="486" y="134" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="700" fill="#1e3a8a">dev branch</text>
+  <text x="486" y="154" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Both teams merged</text>
+  <text x="486" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#2563eb" font-weight="600">Matrix: product_dev1</text>
+  <text x="486" y="190" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#d97706" font-weight="600">&amp; product_dev2</text>
+
+  <!-- Test Branch -->
+  <rect x="614" y="106" width="154" height="106" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2.2"/>
+  <text x="691" y="134" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="700" fill="#4c1d95">test branch</text>
+  <text x="691" y="154" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#334155">Promotes all of dev</text>
+  <text x="691" y="174" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#2563eb" font-weight="600">Matrix: product_uat1</text>
+  <text x="691" y="190" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#d97706" font-weight="600">&amp; product_uat2</text>
+
+  <!-- Main Branch -->
+  <rect x="804" y="106" width="118" height="106" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+  <text x="863" y="136" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="700" fill="#14532d">main</text>
+  <text x="863" y="156" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#15803d" font-weight="600">product_prod</text>
+  <text x="863" y="178" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626" font-weight="600">Ships Both Teams</text>
+  <text x="863" y="192" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#dc2626" font-weight="600">Together!</text>
+
+  <!-- Connectors -->
+  <line x1="166" y1="102" x2="196" y2="102" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue2)"/>
+  <line x1="166" y1="216" x2="196" y2="216" stroke="#d97706" stroke-width="2" marker-end="url(#arrowAmber2)"/>
+
+  <path d="M362,102 L400,140" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrowDark2)"/>
+  <path d="M362,216 L400,178" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrowDark2)"/>
+
+  <line x1="566" y1="159" x2="608" y2="159" stroke="#dc2626" stroke-width="2.4" marker-end="url(#arrowRed2)"/>
+  <text x="588" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#dc2626">Coupled</text>
+
+  <line x1="768" y1="159" x2="798" y2="159" stroke="#dc2626" stroke-width="2.4" marker-end="url(#arrowRed2)"/>
+</svg>
