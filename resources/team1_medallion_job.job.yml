@@ -1,0 +1,29 @@
+resources:
+  jobs:
+    medallion_job:
+      name: "${var.team}_medallion_pipeline_${bundle.target}"
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: "ai-dev-kit"
+        team: "${var.team}"
+        target_catalog: "${var.catalog}"
+        compute_mode: "serverless"
+
+      tasks:
+        - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: ../src/bronze_to_silver.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              bronze_schema: "bronze"
+              silver_schema: "silver"
+
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: ../src/silver_to_gold.py
+            base_parameters:
+              catalog: "${var.catalog}"
+              silver_schema: "silver"
+              gold_schema: "gold"
