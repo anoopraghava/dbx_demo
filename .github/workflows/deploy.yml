@@ -1,68 +1,81 @@
-name: Deploy Databricks Asset Bundle (dev1 / dev2 / uat1 / uat2 / prod)
+name: Deploy Databricks Asset Bundle (dev / test / main -> prod)
 
 on:
   push:
     branches:
+      - dev
+      - test
       - main
   workflow_dispatch:
     inputs:
       target:
-        description: "Target lane to deploy (dev1, dev2, uat1, uat2, prod)"
+        description: "Manual target override (dev, test, prod)"
         required: true
-        default: "dev1"
+        default: "dev"
         type: choice
         options:
-          - dev1
-          - dev2
-          - uat1
-          - uat2
+          - dev
+          - test
           - prod
 
 jobs:
-  deploy-dev-lanes:
-    name: Deploy to anoop-dev (${{ matrix.target }})
+  # ---------------------------------------------------------------------------
+  # 1. Merge / Push to 'dev' branch -> Deploys to Dev Workspace (anoop-dev)
+  #    Uses GitHub Environment: dev (Service Principal: sp-anoop-dbx-dev)
+  # ---------------------------------------------------------------------------
+  deploy-dev:
+    name: Deploy to Dev (anoop-dev)
+    if: >-
+      (github.event_name == 'push' && github.ref_name == 'dev') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'dev')
     runs-on: ubuntu-latest
     environment: dev
-    strategy:
-      matrix:
-        target: [dev1, dev2]
     steps:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@main
-      - name: Validate & Deploy Bundle (${{ matrix.target }})
+      - name: Validate & Deploy Bundle (dev)
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
           ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
           ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
         run: |
-          databricks bundle validate -t ${{ matrix.target }}
-          databricks bundle deploy -t ${{ matrix.target }}
+          databricks bundle validate -t dev
+          databricks bundle deploy -t dev
 
-  deploy-uat-lanes:
-    name: Deploy to anoop-test UAT (${{ matrix.target }})
-    needs: deploy-dev-lanes
+  # ---------------------------------------------------------------------------
+  # 2. Merge / Push to 'test' branch -> Deploys to Test/UAT Workspace (anoop-test)
+  #    Uses GitHub Environment: test (Service Principal: sp-anoop-dbx-test)
+  # ---------------------------------------------------------------------------
+  deploy-test:
+    name: Deploy to Test / UAT (anoop-test)
+    if: >-
+      (github.event_name == 'push' && github.ref_name == 'test') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'test')
     runs-on: ubuntu-latest
     environment: test
-    strategy:
-      matrix:
-        target: [uat1, uat2]
     steps:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@main
-      - name: Validate & Deploy Bundle (${{ matrix.target }})
+      - name: Validate & Deploy Bundle (test)
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
           ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
           ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
         run: |
-          databricks bundle validate -t ${{ matrix.target }}
-          databricks bundle deploy -t ${{ matrix.target }}
+          databricks bundle validate -t test
+          databricks bundle deploy -t test
 
+  # ---------------------------------------------------------------------------
+  # 3. Merge / Push to 'main' branch -> Deploys to Prod Workspace (anoop-prod)
+  #    Uses GitHub Environment: prod (Service Principal: sp-anoop-dbx-prod)
+  # ---------------------------------------------------------------------------
   deploy-prod:
-    name: Deploy to anoop-prod (product_prod)
-    needs: deploy-uat-lanes
+    name: Deploy to Prod (anoop-prod)
+    if: >-
+      (github.event_name == 'push' && github.ref_name == 'main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'prod')
     runs-on: ubuntu-latest
     environment: prod
     steps:
