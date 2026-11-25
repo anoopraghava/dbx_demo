@@ -7,33 +7,33 @@ include:
 variables:
   team:
     description: "Team name for isolating dev and test bundle locations (team1 or team2)"
-    default: "team1"
+    default: "team2"
   catalog:
     description: "Target Unity Catalog"
-    default: "product_dev1"
+    default: "product_dev2"
 
 targets:
   dev:
     default: true
-    mode: production
+    mode: development
     workspace:
       host: https://adb-7405607933695563.3.azuredatabricks.net
-      root_path: /Workspace/Shared/.bundle/${bundle.name}/${var.team}/${bundle.target}
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${var.team}/${bundle.target}
     variables:
-      catalog: "product_dev1"
+      catalog: "product_dev2"
 
   test:
     mode: production
     workspace:
       host: https://adb-7405619056037777.17.azuredatabricks.net
-      root_path: /Workspace/Shared/.bundle/${bundle.name}/${var.team}/${bundle.target}
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${var.team}/${bundle.target}
     variables:
-      catalog: "product_uat1"
+      catalog: "product_uat2"
 
   prod:
     mode: production
     workspace:
       host: https://adb-7405607744472199.19.azuredatabricks.net
-      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: "product_prod"
