@@ -1,0 +1,79 @@
+name: Deploy Databricks Asset Bundle (dev1 / dev2 / uat1 / uat2 / prod)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target lane to deploy (dev1, dev2, uat1, uat2, prod)"
+        required: true
+        default: "dev1"
+        type: choice
+        options:
+          - dev1
+          - dev2
+          - uat1
+          - uat2
+          - prod
+
+jobs:
+  deploy-dev-lanes:
+    name: Deploy to anoop-dev (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    environment: dev
+    strategy:
+      matrix:
+        target: [dev1, dev2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Validate & Deploy Bundle (${{ matrix.target }})
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+          ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+          ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+        run: |
+          databricks bundle validate -t ${{ matrix.target }}
+          databricks bundle deploy -t ${{ matrix.target }}
+
+  deploy-uat-lanes:
+    name: Deploy to anoop-test UAT (${{ matrix.target }})
+    needs: deploy-dev-lanes
+    runs-on: ubuntu-latest
+    environment: test
+    strategy:
+      matrix:
+        target: [uat1, uat2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Validate & Deploy Bundle (${{ matrix.target }})
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+          ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+          ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+        run: |
+          databricks bundle validate -t ${{ matrix.target }}
+          databricks bundle deploy -t ${{ matrix.target }}
+
+  deploy-prod:
+    name: Deploy to anoop-prod (product_prod)
+    needs: deploy-uat-lanes
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Validate & Deploy Bundle (prod)
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+          ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+          ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+        run: |
+          databricks bundle validate -t prod
+          databricks bundle deploy -t prod
