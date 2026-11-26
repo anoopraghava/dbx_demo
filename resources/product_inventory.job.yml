@@ -1,0 +1,25 @@
+resources:
+  jobs:
+    product_inventory_job:
+      name: "${var.team}_product_inventory_${bundle.target}"
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: "ai-dev-kit"
+        team: "${var.team}"
+        table: "product_inventory"
+        target_catalog: "${var.catalog}"
+
+      tasks:
+        - task_key: silver_product_inventory
+          notebook_task:
+            notebook_path: ../src/02_silver/silver_product_inventory.ipynb
+            base_parameters:
+              catalog: "${var.catalog}"
+
+        - task_key: gold_product_inventory
+          depends_on:
+            - task_key: silver_product_inventory
+          notebook_task:
+            notebook_path: ../src/03_gold/gold_product_inventory.ipynb
+            base_parameters:
+              catalog: "${var.catalog}"

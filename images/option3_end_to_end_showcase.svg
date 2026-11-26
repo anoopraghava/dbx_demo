@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="490" viewBox="0 0 960 490">
+  <defs>
+    <marker id="arrBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrAmber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#d97706"/>
+    </marker>
+    <marker id="arrGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrPurple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <!-- Card Background -->
+  <rect x="0" y="0" width="960" height="490" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="480" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">
+    End-to-End Multi-Stream Showcase: 01_bronze -&gt; 02_silver &amp; 03_gold -&gt; Release 1 &amp; Release 2
+  </text>
+
+  <!-- Column 1: 01_bronze (Platform Team) -->
+  <rect x="20" y="50" width="245" height="418" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="142" y="74" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#334155">
+    1. 01_bronze (Platform Team)
+  </text>
+
+  <!-- Stream 1 Bronze -->
+  <rect x="34" y="92" width="217" height="132" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="142" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">
+    Stream 1: product_dev1.bronze
+  </text>
+  <text x="44" y="136" font-family="Consolas, monospace" font-size="10.5" fill="#1e3a8a">• bronze_product_category.ipynb</text>
+  <text x="54" y="152" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#2563eb" font-weight="600">(+new column added upstream)</text>
+  <text x="44" y="172" font-family="Consolas, monospace" font-size="10.5" fill="#1e3a8a">• bronze_product_inventory.ipynb</text>
+  <text x="44" y="194" font-family="Consolas, monospace" font-size="10.5" fill="#1d4ed8" font-weight="700">• bronze_product_supplier.ipynb</text>
+  <text x="54" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#1d4ed8">(New table in Stream 1)</text>
+
+  <!-- Stream 2 Bronze -->
+  <rect x="34" y="244" width="217" height="132" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="142" y="266" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#b45309">
+    Stream 2: product_dev2.bronze
+  </text>
+  <text x="44" y="288" font-family="Consolas, monospace" font-size="10.5" fill="#78350f">• bronze_product_category.ipynb</text>
+  <text x="44" y="308" font-family="Consolas, monospace" font-size="10.5" fill="#78350f">• bronze_product_inventory.ipynb</text>
+  <text x="54" y="324" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#d97706" font-weight="600">(+reserved_qty column added)</text>
+  <text x="44" y="346" font-family="Consolas, monospace" font-size="10.5" fill="#b45309" font-weight="700">• bronze_product_discount_rules</text>
+  <text x="54" y="362" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#b45309">(New table in Stream 2)</text>
+
+  <text x="142" y="405" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">
+    Mirrored in UAT:
+  </text>
+  <text x="142" y="423" text-anchor="middle" font-family="Consolas, monospace" font-size="11" fill="#334155">
+    product_uat1 &amp; product_uat2
+  </text>
+
+  <!-- Column 2: 02_silver, 03_gold & resources/ -->
+  <rect x="292" y="50" width="328" height="418" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="456" y="74" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">
+    2. 02_silver / 03_gold / resources (dbx_demo)
+  </text>
+
+  <!-- Team 1 Notebooks -->
+  <rect x="306" y="92" width="300" height="142" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="456" y="113" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#1e3a8a">
+    integration/team1
+  </text>
+  <text x="316" y="133" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8">Updated Category Files:</text>
+  <text x="316" y="149" font-family="Consolas, monospace" font-size="10.5" fill="#1e3a8a">• src/02_silver/silver_product_category.ipynb</text>
+  <text x="316" y="164" font-family="Consolas, monospace" font-size="10.5" fill="#1e3a8a">• src/03_gold/gold_product_category.ipynb</text>
+  <text x="316" y="183" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8">New Supplier Files + Per-Table Job YAML:</text>
+  <text x="316" y="199" font-family="Consolas, monospace" font-size="10.5" fill="#1e3a8a">• src/02_silver/silver_product_supplier.ipynb</text>
+  <text x="316" y="214" font-family="Consolas, monospace" font-size="10.5" fill="#1e3a8a">• src/03_gold/gold_product_supplier.ipynb</text>
+  <text x="316" y="228" font-family="Consolas, monospace" font-size="10.5" fill="#1d4ed8" font-weight="700">• resources/product_supplier.job.yml</text>
+
+  <!-- Team 2 Notebooks -->
+  <rect x="306" y="246" width="300" height="142" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="456" y="267" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#78350f">
+    integration/team2
+  </text>
+  <text x="316" y="287" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#b45309">Updated Inventory Files:</text>
+  <text x="316" y="303" font-family="Consolas, monospace" font-size="10.5" fill="#78350f">• src/02_silver/silver_product_inventory.ipynb</text>
+  <text x="316" y="318" font-family="Consolas, monospace" font-size="10.5" fill="#78350f">• src/03_gold/gold_product_inventory.ipynb</text>
+  <text x="316" y="337" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#b45309">New Discount Files + Per-Table Job YAML:</text>
+  <text x="316" y="353" font-family="Consolas, monospace" font-size="10.5" fill="#78350f">• src/02_silver/silver_product_discount_rules.ipynb</text>
+  <text x="316" y="368" font-family="Consolas, monospace" font-size="10.5" fill="#78350f">• src/03_gold/gold_product_discount_rules.ipynb</text>
+  <text x="316" y="382" font-family="Consolas, monospace" font-size="10.5" fill="#b45309" font-weight="700">• resources/product_discount_rules.job.yml</text>
+
+  <rect x="306" y="402" width="300" height="52" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="456" y="423" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#15803d">
+    Layer Folders + Per-Table Job YAMLs
+  </text>
+  <text x="456" y="441" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#166534">
+    0 overlapping notebooks &amp; 0 overlapping job YAMLs!
+  </text>
+
+  <!-- Column 3: Environment Branches & Releases -->
+  <rect x="648" y="50" width="292" height="418" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="794" y="74" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">
+    3. Environment Promotion Flow
+  </text>
+
+  <!-- Dev Box -->
+  <rect x="664" y="92" width="260" height="88" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="794" y="115" text-anchor="middle" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#1e3a8a">dev branch (anoop-dev)</text>
+  <text x="794" y="135" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">Both integration/team1 &amp; team2 merge</text>
+  <text x="794" y="153" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#2563eb" font-weight="600">Deploys product_dev1 &amp; product_dev2</text>
+
+  <!-- Test Box -->
+  <rect x="664" y="210" width="260" height="88" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2.2"/>
+  <text x="794" y="233" text-anchor="middle" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#4c1d95">test branch (anoop-test)</text>
+  <text x="794" y="253" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#0f172a">Release 1: integration/team1 merges</text>
+  <text x="794" y="271" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#6d28d9" font-weight="600">Release 2: integration/team2 merges</text>
+
+  <!-- Main Box -->
+  <rect x="664" y="328" width="260" height="100" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.4"/>
+  <text x="794" y="351" text-anchor="middle" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#14532d">main branch (anoop-prod)</text>
+  <text x="794" y="371" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#14532d" font-weight="600">1. Team 1 goes to Prod first</text>
+  <text x="794" y="389" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">2. main syncs into integration/team2</text>
+  <text x="794" y="407" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#15803d" font-weight="600">3. Team 2 goes to Prod second</text>
+
+  <!-- Arrows -->
+  <line x1="251" y1="158" x2="300" y2="158" stroke="#2563eb" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <line x1="251" y1="310" x2="300" y2="310" stroke="#d97706" stroke-width="2" marker-end="url(#arrAmber)"/>
+
+  <path d="M606,125 L658,125" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrBlue)"/>
+  <path d="M606,290 L632,290 L632,155 L658,155" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrAmber)"/>
+
+  <path d="M606,160 L642,160 L642,248 L658,248" fill="none" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrPurple)"/>
+  <path d="M606,195 L620,195 L620,360 L658,360" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+</svg>
