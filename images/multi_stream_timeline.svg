@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="500" viewBox="0 0 1020 500">
+  <defs>
+    <marker id="tBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="tAmber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#d97706"/>
+    </marker>
+    <marker id="tGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#16a34a"/>
+    </marker>
+    <marker id="tSlate" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Card Background -->
+  <rect x="0" y="0" width="1020" height="500" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="510" y="28" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">
+    Multi-Stream Testing &amp; Release Timeline (T0 Baseline -&gt; Parallel Upstream Changes -&gt; Release 1 -&gt; Sync -&gt; Release 2)
+  </text>
+
+  <!-- Timeline Header Bar (T0 .. T6) -->
+  <rect x="130" y="44" width="870" height="32" rx="6" fill="#e2e8f0"/>
+  <text x="192" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1e293b">T0: Baseline</text>
+  <text x="316" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1d4ed8">T1: Stream 1 Change</text>
+  <text x="442" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#b45309">T2: Stream 2 Change</text>
+  <text x="568" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#4f46e5">T3: Merge to Dev</text>
+  <text x="694" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#15803d">T4: Team 1 -&gt; Prod</text>
+  <text x="818" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#334155">T5: Sync main-&gt;Team2</text>
+  <text x="938" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#15803d">T6: Team 2 -&gt; Prod</text>
+
+  <!-- Vertical Grid Lines -->
+  <line x1="254" y1="44" x2="254" y2="480" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="380" y1="44" x2="380" y2="480" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="506" y1="44" x2="506" y2="480" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="632" y1="44" x2="632" y2="480" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="756" y1="44" x2="756" y2="480" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="880" y1="44" x2="880" y2="480" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <!-- Swimlane 1: Stream 1 / Team 1 -->
+  <rect x="16" y="86" width="984" height="122" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="72" y="138" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1d4ed8">Stream 1</text>
+  <text x="72" y="156" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e3a8a">(Team 1)</text>
+  <text x="72" y="174" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#2563eb">product_dev1</text>
+  <text x="72" y="188" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#2563eb">product_uat1</text>
+
+  <!-- T0 Stream 1 -->
+  <rect x="138" y="102" width="108" height="90" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="192" y="124" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#334155">Baseline v1</text>
+  <text x="192" y="144" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#475569">category (5c)</text>
+  <text x="192" y="160" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#475569">inventory (7c)</text>
+  <text x="192" y="178" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#64748b">Same across all</text>
+
+  <!-- T1 Stream 1 -->
+  <rect x="262" y="96" width="110" height="102" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="317" y="114" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8">Upstream + Team 1</text>
+  <text x="317" y="132" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#1e3a8a">category: 5c -&gt; 7c</text>
+  <text x="317" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#2563eb">(+parent_id, +gst)</text>
+  <text x="317" y="164" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">+product_supplier</text>
+  <text x="317" y="182" text-anchor="middle" font-family="Consolas, monospace" font-size="9" fill="#475569">-&gt; integration/team1</text>
+
+  <!-- T3 Stream 1 -->
+  <rect x="514" y="102" width="110" height="90" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="569" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8">Merged to dev</text>
+  <text x="569" y="140" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#1e3a8a">Runs in product_dev1</text>
+  <text x="569" y="158" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#1e3a8a">category (7c)</text>
+  <text x="569" y="174" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#1e3a8a">supplier (6c)</text>
+
+  <!-- T4 Stream 1 -->
+  <rect x="640" y="102" width="108" height="90" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="694" y="122" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803d">Promotes First!</text>
+  <text x="694" y="140" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#14532d">integration/team1</text>
+  <text x="694" y="156" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#14532d">-&gt; test (uat1)</text>
+  <text x="694" y="172" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#15803d">-&gt; main (Prod)</text>
+
+  <!-- Swimlane 2: Stream 2 / Team 2 -->
+  <rect x="16" y="218" width="984" height="122" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="72" y="270" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#b45309">Stream 2</text>
+  <text x="72" y="288" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#78350f">(Team 2)</text>
+  <text x="72" y="306" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#d97706">product_dev2</text>
+  <text x="72" y="320" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#d97706">product_uat2</text>
+
+  <!-- T0 Stream 2 -->
+  <rect x="138" y="234" width="108" height="90" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="192" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#334155">Baseline v1</text>
+  <text x="192" y="276" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#475569">category (5c)</text>
+  <text x="192" y="292" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#475569">inventory (7c)</text>
+  <text x="192" y="310" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#64748b">Same across all</text>
+
+  <!-- T2 Stream 2 -->
+  <rect x="388" y="228" width="110" height="102" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="443" y="246" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b45309">Upstream + Team 2</text>
+  <text x="443" y="264" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#78350f">inventory: 7c -&gt; 10c</text>
+  <text x="443" y="278" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#d97706">(+reserved, +curr...)</text>
+  <text x="443" y="296" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#b45309">+discount_rules</text>
+  <text x="443" y="314" text-anchor="middle" font-family="Consolas, monospace" font-size="9" fill="#475569">-&gt; integration/team2</text>
+
+  <!-- T3 Stream 2 -->
+  <rect x="514" y="234" width="110" height="90" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="569" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b45309">Merged to dev</text>
+  <text x="569" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#78350f">Runs in product_dev2</text>
+  <text x="569" y="290" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#78350f">inventory (10c)</text>
+  <text x="569" y="306" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#78350f">discounts (7c)</text>
+
+  <!-- T4 Stream 2 stays in Dev -->
+  <rect x="640" y="244" width="108" height="70" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="694" y="274" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#b45309">Stays in Dev</text>
+  <text x="694" y="292" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#78350f">(Not ready for Prod)</text>
+
+  <!-- T5 Stream 2 Syncs main -->
+  <rect x="764" y="234" width="108" height="90" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <text x="818" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#0f172a">Syncs Prod Code</text>
+  <text x="818" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#334155">git merge main</text>
+  <text x="818" y="290" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#1d4ed8">+Team 1 Prod files</text>
+  <text x="818" y="306" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#b45309">+Team 2 files</text>
+
+  <!-- T6 Stream 2 Promotes -->
+  <rect x="886" y="234" width="106" height="90" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="939" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#15803d">Promotes Second</text>
+  <text x="939" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#14532d">integration/team2</text>
+  <text x="939" y="288" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#14532d">-&gt; test (uat2)</text>
+  <text x="939" y="304" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#15803d">-&gt; main (Prod)</text>
+
+  <!-- Swimlane 3: Production (Single Lane) -->
+  <rect x="16" y="350" width="984" height="132" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="72" y="405" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#15803d">Production</text>
+  <text x="72" y="423" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#14532d">(Single Lane)</text>
+  <text x="72" y="441" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#16a34a">product_prod</text>
+  <text x="72" y="455" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#16a34a">main branch</text>
+
+  <!-- T0 Prod -->
+  <rect x="138" y="366" width="108" height="100" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="192" y="388" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#334155">Baseline v1</text>
+  <text x="192" y="408" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#475569">category (5c)</text>
+  <text x="192" y="424" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#475569">inventory (7c)</text>
+  <text x="192" y="444" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#64748b">2 Tables Total</text>
+
+  <!-- T4 Prod (Release 1) -->
+  <rect x="640" y="366" width="108" height="100" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="2.2"/>
+  <text x="694" y="386" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#15803d">Release 1 Live</text>
+  <text x="694" y="404" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">category (7c v2)</text>
+  <text x="694" y="420" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#475569">inventory (7c v1)</text>
+  <text x="694" y="436" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#1d4ed8">+supplier (6c)</text>
+  <text x="694" y="454" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#15803d">3 Tables Total</text>
+
+  <!-- T6 Prod (Release 2) -->
+  <rect x="886" y="366" width="106" height="100" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="2.2"/>
+  <text x="939" y="384" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#15803d">Release 2 Live</text>
+  <text x="939" y="402" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#1d4ed8">category (7c v2)</text>
+  <text x="939" y="416" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#b45309">inventory (10c v2)</text>
+  <text x="939" y="430" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" fill="#1d4ed8">supplier (6c)</text>
+  <text x="939" y="444" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#b45309">+discounts (7c)</text>
+  <text x="939" y="458" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#15803d">4 Tables Total</text>
+
+  <!-- Vertical/Diagonal Flow Arrows -->
+  <line x1="694" y1="192" x2="694" y2="360" stroke="#16a34a" stroke-width="2.2" marker-end="url(#tGreen)"/>
+  <path d="M748,416 L818,416 L818,330" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#tSlate)"/>
+  <line x1="939" y1="324" x2="939" y2="360" stroke="#16a34a" stroke-width="2.2" marker-end="url(#tGreen)"/>
+</svg>
