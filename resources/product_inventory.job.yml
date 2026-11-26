@@ -1,11 +1,10 @@
 resources:
   jobs:
     product_inventory_job:
-      name: "${var.team}_product_inventory_${bundle.target}"
+      name: "${var.job_prefix}product_inventory_${bundle.target}"
       performance_target: STANDARD
       tags:
         aidevkit_project: "ai-dev-kit"
-        team: "${var.team}"
         table: "product_inventory"
         target_catalog: "${var.catalog}"
 
