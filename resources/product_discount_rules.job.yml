@@ -1,0 +1,25 @@
+﻿resources:
+  jobs:
+    product_discount_rules_job:
+      name: "${var.job_prefix}product_discount_rules_${bundle.target}"
+      performance_target: PERFORMANCE_OPTIMIZED
+      tags:
+        aidevkit_project: "ai-dev-kit"
+        table: "product_discount_rules"
+        target_catalog: "${var.catalog}"
+
+      tasks:
+        - task_key: silver_product_discount_rules
+          notebook_task:
+            notebook_path: ../src/02_silver/silver_product_discount_rules.ipynb
+            base_parameters:
+              catalog: "${var.catalog}"
+
+        - task_key: gold_product_discount_rules
+          depends_on:
+            - task_key: silver_product_discount_rules
+          notebook_task:
+            notebook_path: ../src/03_gold/gold_product_discount_rules.ipynb
+            base_parameters:
+              catalog: "${var.catalog}"
+
