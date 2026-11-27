@@ -2,7 +2,7 @@ resources:
   jobs:
     product_inventory_job:
       name: "${var.job_prefix}product_inventory_${bundle.target}"
-      performance_target: STANDARD
+      performance_target: PERFORMANCE_OPTIMIZED
       tags:
         aidevkit_project: "ai-dev-kit"
         table: "product_inventory"
