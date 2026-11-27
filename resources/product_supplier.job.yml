@@ -1,8 +1,8 @@
-resources:
+﻿resources:
   jobs:
     product_supplier_job:
       name: "${var.job_prefix}product_supplier_${bundle.target}"
-      performance_target: STANDARD
+      performance_target: PERFORMANCE_OPTIMIZED
       tags:
         aidevkit_project: "ai-dev-kit"
         table: "product_supplier"
@@ -22,3 +22,4 @@ resources:
             notebook_path: ../src/03_gold/gold_product_supplier.ipynb
             base_parameters:
               catalog: "${var.catalog}"
+
