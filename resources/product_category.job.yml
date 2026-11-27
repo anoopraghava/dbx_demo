@@ -2,7 +2,7 @@ resources:
   jobs:
     product_category_job:
       name: "${var.job_prefix}product_category_${bundle.target}"
-      performance_target: STANDARD
+      performance_target: PERFORMANCE_OPTIMIZED
       tags:
         aidevkit_project: "ai-dev-kit"
         table: "product_category"
