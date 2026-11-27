@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="360" viewBox="0 0 920 360">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="390" viewBox="0 0 960 390">
   <defs>
     <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
       <path d="M0,1 L9,5 L0,9 Z" fill="#2563eb"/>
@@ -9,67 +9,90 @@
     <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
       <path d="M0,1 L9,5 L0,9 Z" fill="#16a34a"/>
     </marker>
+    <marker id="arrowSlate" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#475569"/>
+    </marker>
   </defs>
 
   <!-- Background -->
-  <rect x="0" y="0" width="920" height="360" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="460" y="32" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a">
-    Option 1 (Option B): Lane-Specific Environment Branches (dev/team1 &amp; dev/team2, test/team1 &amp; test/team2, main)
+  <rect x="0" y="0" width="960" height="390" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="480" y="30" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#0f172a">
+    Option 1 (Recommended): Lane-Specific Branches (feature/* -&gt; integration/team* -&gt; dev/team* -&gt; test/team* -&gt; main)
   </text>
 
   <!-- Lane 1 Swimlane -->
-  <rect x="24" y="52" width="600" height="128" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
-  <text x="40" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">
-    Team 1 (Stream 1 Branches)
+  <rect x="18" y="50" width="716" height="132" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="34" y="72" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">
+    Team 1 (Stream 1 Release Pipeline — 1-to-1 with product_dev1 &amp; product_uat1)
   </text>
 
-  <rect x="40" y="92" width="160" height="68" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
-  <text x="120" y="122" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#1e3a8a">feature/team1_*</text>
-  <text x="120" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Local CLI Profile</text>
+  <rect x="30" y="88" width="142" height="72" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="101" y="118" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1e3a8a">feature/team1_*</text>
+  <text x="101" y="138" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#475569">Local CLI Profile</text>
 
-  <rect x="244" y="92" width="160" height="68" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
-  <text x="324" y="122" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#1e3a8a">dev/team1</text>
-  <text x="324" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#2563eb">Catalog: product_dev1</text>
+  <rect x="206" y="88" width="152" height="72" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+  <text x="282" y="118" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#1e3a8a">integration/team1</text>
+  <text x="282" y="138" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#1d4ed8">Team 1 Integration</text>
 
-  <rect x="448" y="92" width="160" height="68" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
-  <text x="528" y="122" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#1e3a8a">test/team1</text>
-  <text x="528" y="142" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#2563eb">Catalog: product_uat1</text>
+  <rect x="392" y="88" width="148" height="72" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="466" y="116" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#1e3a8a">dev/team1</text>
+  <text x="466" y="134" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#2563eb" font-weight="600">product_dev1</text>
+  <text x="466" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">(sp-anoop-dbx-dev)</text>
 
-  <line x1="200" y1="126" x2="238" y2="126" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
-  <line x1="404" y1="126" x2="442" y2="126" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrowBlue)"/>
+  <rect x="574" y="88" width="148" height="72" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+  <text x="648" y="116" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#1e3a8a">test/team1</text>
+  <text x="648" y="134" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#2563eb" font-weight="600">product_uat1</text>
+  <text x="648" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">(sp-anoop-dbx-test)</text>
+
+  <line x1="172" y1="124" x2="200" y2="124" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="358" y1="124" x2="386" y2="124" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="540" y1="124" x2="568" y2="124" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)"/>
 
   <!-- Lane 2 Swimlane -->
-  <rect x="24" y="204" width="600" height="128" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
-  <text x="40" y="228" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#b45309">
-    Team 2 (Stream 2 Branches)
+  <rect x="18" y="204" width="716" height="132" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+  <text x="34" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#b45309">
+    Team 2 (Stream 2 Release Pipeline — 1-to-1 with product_dev2 &amp; product_uat2)
   </text>
 
-  <rect x="40" y="244" width="160" height="68" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
-  <text x="120" y="274" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#78350f">feature/team2_*</text>
-  <text x="120" y="294" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Local CLI Profile</text>
+  <rect x="30" y="242" width="142" height="72" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <text x="101" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#78350f">feature/team2_*</text>
+  <text x="101" y="292" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#475569">Local CLI Profile</text>
 
-  <rect x="244" y="244" width="160" height="68" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
-  <text x="324" y="274" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#78350f">dev/team2</text>
-  <text x="324" y="294" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#d97706">Catalog: product_dev2</text>
+  <rect x="206" y="242" width="152" height="72" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="282" y="272" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#78350f">integration/team2</text>
+  <text x="282" y="292" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#b45309">Team 2 Integration</text>
 
-  <rect x="448" y="244" width="160" height="68" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
-  <text x="528" y="274" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#78350f">test/team2</text>
-  <text x="528" y="294" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#d97706">Catalog: product_uat2</text>
+  <rect x="392" y="242" width="148" height="72" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
+  <text x="466" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#78350f">dev/team2</text>
+  <text x="466" y="288" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#d97706" font-weight="600">product_dev2</text>
+  <text x="466" y="303" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">(sp-anoop-dbx-dev)</text>
 
-  <line x1="200" y1="278" x2="238" y2="278" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrowAmber)"/>
-  <line x1="404" y1="278" x2="442" y2="278" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrowAmber)"/>
+  <rect x="574" y="242" width="148" height="72" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
+  <text x="648" y="270" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="#78350f">test/team2</text>
+  <text x="648" y="288" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#d97706" font-weight="600">product_uat2</text>
+  <text x="648" y="303" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">(sp-anoop-dbx-test)</text>
+
+  <line x1="172" y1="278" x2="200" y2="278" stroke="#d97706" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <line x1="358" y1="278" x2="386" y2="278" stroke="#d97706" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <line x1="540" y1="278" x2="568" y2="278" stroke="#d97706" stroke-width="2" marker-end="url(#arrowAmber)"/>
 
   <!-- Prod Box -->
-  <rect x="700" y="128" width="196" height="148" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
-  <text x="798" y="154" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#15803d">
-    Single Production Branch
+  <rect x="766" y="114" width="176" height="170" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+  <text x="854" y="138" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#15803d">
+    Single Prod Branch
   </text>
-  <rect x="718" y="170" width="160" height="84" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2.2"/>
-  <text x="798" y="202" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="700" fill="#14532d">main</text>
-  <text x="798" y="222" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#15803d">Catalog: product_prod</text>
-  <text x="798" y="240" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#dc2626" font-weight="600">Late Merge Collision Risk!</text>
+  <rect x="782" y="152" width="144" height="114" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2.4"/>
+  <text x="854" y="182" text-anchor="middle" font-family="Consolas, monospace" font-size="14" font-weight="700" fill="#14532d">main</text>
+  <text x="854" y="202" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#15803d" font-weight="600">product_prod</text>
+  <text x="854" y="220" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#475569">(sp-anoop-dbx-prod)</text>
+  <text x="854" y="242" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#166534" font-weight="600">1. Team 1 merges first</text>
+  <text x="854" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#166534" font-weight="600">2. Syncs -&gt; integration/team2</text>
 
-  <!-- Arrows into Prod -->
-  <path d="M608,126 L660,126 L712,194" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
-  <path d="M608,278 L660,278 L712,226" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <!-- Arrows into Prod and Sync back -->
+  <path d="M722,124 L750,124 L778,184" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <path d="M722,278 L750,278 L778,224" fill="none" stroke="#16a34a" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
+  <path d="M854,284 L854,362 L282,362 L282,320" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowSlate)"/>
+  <text x="568" y="355" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#334155">
+    Post-Release 1 Sync: main merges into integration/team2 -&gt; re-tested on dev/team2 -&gt; test/team2 -&gt; main
+  </text>
 </svg>

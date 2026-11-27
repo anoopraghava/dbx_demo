@@ -1,137 +1,114 @@
-# Upstream Bronze Evolution & Multi-Stream Testing Timeline
+# Upstream Bronze Evolution & Option 1 Multi-Stream Testing Timeline
 
-This document explains **what changes upstream in the Bronze layer**, **how Stream 1 and Stream 2 diverge**, and **the chronological timeline (`T0` through `T6`)** of how Team 1 and Team 2 develop, test in parallel, and release to Production at different times.
+This document explains **how Stream 1 and Stream 2 differ in the Bronze layer itself before converging**, and walks through the **chronological timeline (`T0` through `T6`)** using **Option 1 (`feature/team* → integration/team* → dev/team* → test/team* → main`)**.
 
-![Multi-Stream Testing and Release Timeline](./images/multi_stream_timeline.svg)
+![Option 1 Multi-Stream Testing and Release Timeline](./images/multi_stream_timeline.svg)
 
 ---
 
-## 1. Environment & Stream Topology
+## 1. 1-to-1 Mapping Between Git Branches and Unity Catalogs (Option 1)
 
-In our company, the **Platform Team** ingests raw source data into the `bronze` schema (`01_bronze`), while **Data Engineering Teams (Team 1 and Team 2)** own the notebooks that populate the `silver` (`02_silver`) and `gold` (`03_gold`) schemas.
+Because Stream 1 and Stream 2 have **different upstream Bronze schemas** for a period of time before converging, **Option 1** gives each stream its own dedicated Dev and Test branches in GitHub that map **1-to-1** to the 5 Unity Catalogs:
 
-To allow two project squads to work in parallel without blocking each other's releases, the lower environments (`anoop-dev` and `anoop-test`) have **two parallel streams (catalogs)**, whereas Production (`anoop-prod`) has a **single unified stream (catalog)**:
-
-| Environment | Databricks Workspace | Stream 1 (Team 1 Lane) | Stream 2 (Team 2 Lane) | Single Production Lane |
+| Environment | Databricks Workspace | Stream 1 (Team 1 Pipeline) | Stream 2 (Team 2 Pipeline) | Single Production Pipeline |
 | :--- | :--- | :--- | :--- | :--- |
-| **Development** | `anoop-dev` | **`product_dev1`**<br>(`bronze`, `silver`, `gold`) | **`product_dev2`**<br>(`bronze`, `silver`, `gold`) | — |
-| **UAT / Test** | `anoop-test` | **`product_uat1`**<br>(`bronze`, `silver`, `gold`) | **`product_uat2`**<br>(`bronze`, `silver`, `gold`) | — |
-| **Production** | `anoop-prod` | — | — | **`product_prod`**<br>(`bronze`, `silver`, `gold`) |
+| **Feature Branch** | Local CLI (`--profile anoop-dev`) | `feature/team1_*` | `feature/team2_*` | — |
+| **Integration Branch** | Team integration train | `integration/team1` | `integration/team2` | — |
+| **Development** | `anoop-dev` (`sp-anoop-dbx-dev`) | **`dev/team1` ↔ `product_dev1`** | **`dev/team2` ↔ `product_dev2`** | — |
+| **UAT / Test** | `anoop-test` (`sp-anoop-dbx-test`) | **`test/team1` ↔ `product_uat1`** | **`test/team2` ↔ `product_uat2`** | — |
+| **Production** | `anoop-prod` (`sp-anoop-dbx-prod`) | — | — | **`main` ↔ `product_prod`** |
 
 ---
 
-## 2. Chronological Walkthrough (`T0` → `T6`)
+## 2. How Stream 1 Bronze and Stream 2 Bronze Differ Before Convergence
 
-### `T0` (Day 1) — Current Baseline: All Streams & Production Are Identical
+Before Team 1 and Team 2 start (`T0`), all catalogs have the same 2 baseline tables (`product_category` with 5 columns, `product_inventory` with 7 columns). Then two separate upstream source changes land in the lower environments:
 
-At `T0`, before any new project work begins, **Stream 1 (`product_dev1`, `product_uat1`), Stream 2 (`product_dev2`, `product_uat2`), and Production (`product_prod`) have the exact same 2 baseline tables and schemas** across `bronze`, `silver`, and `gold`:
-
-1. **`product_category` (Baseline v1 — 5 Columns)**:
-   - `category_id`, `category_name`, `department`, `is_active`, `updated_at`
-   - Notebooks on `main`: `src/02_silver/silver_product_category.ipynb` & `src/03_gold/gold_product_category.ipynb`
-   - Job on `main`: `resources/product_category.job.yml`
-2. **`product_inventory` (Baseline v1 — 7 Columns)**:
-   - `sku_id`, `product_name`, `category_id`, `stock_qty`, `unit_cost_aud`, `warehouse_code`, `last_counted_at`
-   - Notebooks on `main`: `src/02_silver/silver_product_inventory.ipynb` & `src/03_gold/gold_product_inventory.ipynb`
-   - Job on `main`: `resources/product_inventory.job.yml`
-
-At `T0`, all 5 Git branches (`main`, `dev`, `test`, `integration/team1`, `integration/team2`) start from this exact same baseline commit.
+| Bronze Table | `T0` Production Baseline (`product_prod.bronze`) | `T1–T4` Stream 1 Bronze (`product_dev1.bronze` & `product_uat1.bronze`) | `T2–T4` Stream 2 Bronze (`product_dev2.bronze` & `product_uat2.bronze`) |
+| :--- | :--- | :--- | :--- |
+| **`bronze.product_category`** | **5 columns (v1)**<br>`category_id`, `category_name`, `department`, `is_active`, `updated_at` | **7 columns (v2 — Changed in Stream 1!)**<br>Adds **`parent_category_id`** and **`gst_rate_pct`** | **5 columns (v1 — Unchanged in Stream 2!)**<br>`category_id`, `category_name`, `department`, `is_active`, `updated_at` |
+| **`bronze.product_inventory`** | **7 columns (v1)**<br>`sku_id`, `product_name`, `category_id`, `stock_qty`, `unit_cost_aud`, `warehouse_code`, `last_counted_at` | **7 columns (v1 — Unchanged in Stream 1!)**<br>`sku_id`, `product_name`, `category_id`, `stock_qty`, `unit_cost_aud`, `warehouse_code`, `last_counted_at` | **10 columns (v2 — Changed in Stream 2!)**<br>Adds **`reserved_qty`**, **`currency_code`**, and **`reorder_threshold`** |
+| **`bronze.product_supplier`** | *(Does not exist)* | **6 columns (NEW — Exclusive to Stream 1!)** | *(Does not exist in Stream 2)* |
+| **`bronze.product_discount_rules`** | *(Does not exist)* | *(Does not exist in Stream 1)* | **7 columns (NEW — Exclusive to Stream 2!)** |
 
 ---
 
-### `T1` (Day 3) — Upstream Change #1 Lands in Stream 1 Bronze; Team 1 Picks It Up
+## 3. Chronological Walkthrough (`T0` → `T6`)
 
-On Day 3, the upstream Merchandising & Vendor source systems introduce changes for **Project 1 (Supply Chain & Tax Hierarchy)**. The Platform Team lands these upstream changes into **Stream 1 Bronze (`product_dev1.bronze` and `product_uat1.bronze`)**:
-
-- **Upstream Change 1A — Schema Evolution on `bronze.product_category` (5 → 7 Columns)**:
-  - Two new columns are added upstream: **`parent_category_id`** (`STRING`) and **`gst_rate_pct`** (`DOUBLE`), along with a new category row (`CAT-05` `"Smart Office Collaboration"`).
-- **Upstream Change 1B — Brand-New Table `bronze.product_supplier` (6 Columns)**:
-  - A new table (`supplier_id`, `supplier_name`, `country`, `primary_category_id`, `lead_time_days`, `reliability_score`) lands in `product_dev1.bronze` and `product_uat1.bronze`.
-
-#### How Team 1 Responds Downstream (`feature/team1-*` → `integration/team1`):
-- Team 1 updates `src/02_silver/silver_product_category.ipynb` and `src/03_gold/gold_product_category.ipynb` to include `"parent_category_id"` and `"gst_rate_pct"` in `.select(...)`.
-- Team 1 creates `src/02_silver/silver_product_supplier.ipynb`, `src/03_gold/gold_product_supplier.ipynb`, and `resources/product_supplier.job.yml` to propagate `product_supplier` into Silver and Gold.
-- Team 1 merges its feature branch into **`integration/team1`**.
+### `T0` (Day 1) — Current Baseline: All Branches & Environments Start Identical
+- All 7 branches (`main`, `integration/team1`, `integration/team2`, `dev/team1`, `dev/team2`, `test/team1`, `test/team2`) start at the `T0` baseline commit:
+  - `product_category` (**5 cols v1**)
+  - `product_inventory` (**7 cols v1**)
+- In `anoop-dev`, `team1` has 2 jobs (`team1_product_category_dev`, `team1_product_inventory_dev`) and `team2` has 2 jobs (`team2_product_category_dev`, `team2_product_inventory_dev`).
 
 ---
 
-### `T2` (Day 5) — Parallel Upstream Change #2 Lands in Stream 2 Bronze; Team 2 Picks It Up
-
-Meanwhile, on Day 5 (while Team 1 is still working), the upstream Warehouse & Promotions systems introduce changes for **Project 2 (Multi-Currency Inventory & Promotional Discounts)**. The Platform Team lands these changes into **Stream 2 Bronze (`product_dev2.bronze` and `product_uat2.bronze`)**:
-
-- **Upstream Change 2A — Schema Evolution on `bronze.product_inventory` (7 → 10 Columns)**:
-  - Three new columns are added upstream: **`reserved_qty`** (`INT`), **`currency_code`** (`STRING`), and **`reorder_threshold`** (`INT`), along with multi-currency (`AUD`, `NZD`, `USD`) rows and a new SKU (`SKU-106`).
-- **Upstream Change 2B — Brand-New Table `bronze.product_discount_rules` (7 Columns)**:
-  - A new table (`rule_id`, `category_id`, `promo_code`, `discount_pct`, `min_order_qty`, `valid_from`, `valid_to`) lands in `product_dev2.bronze` and `product_uat2.bronze`.
-
-#### How Team 2 Responds Downstream in Parallel (`feature/team2-*` → `integration/team2`):
-- Team 2 updates `src/02_silver/silver_product_inventory.ipynb` and `src/03_gold/gold_product_inventory.ipynb` to include `"reserved_qty"`, `"currency_code"`, and `"reorder_threshold"` in `.select(...)`.
-- Team 2 creates `src/02_silver/silver_product_discount_rules.ipynb`, `src/03_gold/gold_product_discount_rules.ipynb`, and `resources/product_discount_rules.job.yml`.
-- Team 2 merges its feature branch into **`integration/team2`**.
+### `T1` (Day 3) — Upstream Stream 1 Changes Land; Team 1 Deploys to `dev/team1` (`product_dev1`)
+- **Upstream Stream 1 (`product_dev1.bronze` & `product_uat1.bronze`)**: `product_category` expands from 5 → **7 columns**, `product_supplier` (**6 columns**) is added, and `product_inventory` remains **7 columns (v1)**.
+- **Team 1 Downstream (`feature/team1-* → integration/team1 → dev/team1`)**:
+  1. Team 1 updates `02_silver/silver_product_category.ipynb` and `03_gold/gold_product_category.ipynb` (5 → 7 cols).
+  2. Team 1 adds `02_silver/silver_product_supplier.ipynb`, `03_gold/gold_product_supplier.ipynb`, and `resources/product_supplier.job.yml`.
+  3. Team 1 merges `feature/team1-* → integration/team1`, then merges **`integration/team1 → dev/team1`**.
+- **Result in `anoop-dev` at `T1`**:
+  - GitHub Actions (`deploy-dev-team1`) deploys **`dev/team1`** strictly to **`product_dev1`**.
+  - Team 1 now has **3 jobs** in `anoop-dev` (`team1_product_category_dev`, `team1_product_inventory_dev`, `team1_product_supplier_dev`).
+  - **Team 2 (`dev/team2` / `product_dev2`) is 100% untouched** (still at its 2 baseline v1 jobs!).
 
 ---
 
-### `T3` (Day 8) — Parallel Integration Testing in `dev` (`anoop-dev`)
-
-On Day 8, both `integration/team1` and `integration/team2` merge into the shared **`dev`** branch:
-
-1. **In GitHub (`dev` branch)**:
-   - Because Team 1 modified `*_product_category.ipynb` + added `*_product_supplier.*`, while Team 2 modified `*_product_inventory.ipynb` + added `*_product_discount_rules.*` (and neither edited `databricks.yml`), **Git merges both integration branches into `dev` with zero conflicts and zero overwrites**.
-2. **In Databricks (`anoop-dev`)**:
-   - GitHub Actions deploys both streams in parallel using `sp-anoop-dbx-dev`:
-     - **Stream 1 (`team1` → `product_dev1`)**: Runs `team1_product_category_dev` (7 cols), `team1_product_inventory_dev`, and `team1_product_supplier_dev` (6 cols).
-     - **Stream 2 (`team2` → `product_dev2`)**: Runs `team2_product_category_dev`, `team2_product_inventory_dev` (10 cols), and `team2_product_discount_rules_dev` (7 cols).
-
----
-
-### `T4` (Day 12) — Release 1: Team 1 Goes to UAT (`test`) and Production (`main`) First
-
-On Day 12, **Team 1's Supply Chain & Tax Hierarchy project is signed off for Production release**, while **Team 2's Inventory & Discounts project is still under business review in Dev** and must **not** go to Production yet.
-
-1. **Promotion to UAT (`integration/team1` → `test`)**:
-   - Team 1 merges **`integration/team1`** (not `dev`!) into `test`.
-   - `test` receives **only Team 1's changes** (`product_category` 7 cols + `product_supplier` 6 cols) and validates against `product_uat1` in `anoop-test`.
-2. **Promotion to Production (`integration/team1` → `main`)**:
-   - Platform Team promotes Stream 1's Bronze changes to `product_prod.bronze`.
-   - Team 1 merges **`integration/team1`** into `main`.
-   - GitHub Actions (`sp-anoop-dbx-prod`) deploys `main` to `anoop-prod` (`product_prod`), creating/updating `product_category_prod`, `product_inventory_prod`, and `product_supplier_prod` (with no `team1_` prefix in Prod).
-   - **Production now has Team 1's release live, while Team 2's unfinished code never left `dev` and `integration/team2`.**
+### `T2` (Day 5) — Parallel Upstream Stream 2 Changes Land; Team 2 Deploys to `dev/team2` (`product_dev2`)
+- **Upstream Stream 2 (`product_dev2.bronze` & `product_uat2.bronze`)**: `product_inventory` expands from 7 → **10 columns**, `product_discount_rules` (**7 columns**) is added, and `product_category` remains **5 columns (v1)**.
+- **Team 2 Downstream (`feature/team2-* → integration/team2 → dev/team2`)**:
+  1. Team 2 updates `02_silver/silver_product_inventory.ipynb` and `03_gold/gold_product_inventory.ipynb` (7 → 10 cols).
+  2. Team 2 adds `02_silver/silver_product_discount_rules.ipynb`, `03_gold/gold_product_discount_rules.ipynb`, and `resources/product_discount_rules.job.yml`.
+  3. Team 2 merges `feature/team2-* → integration/team2`, then merges **`integration/team2 → dev/team2`**.
+- **Result in `anoop-dev` at `T2`**:
+  - GitHub Actions (`deploy-dev-team2`) deploys **`dev/team2`** strictly to **`product_dev2`**.
+  - Team 2 now has **3 jobs** in `anoop-dev` (`team2_product_category_dev` [5 cols!], `team2_product_inventory_dev` [10 cols!], `team2_product_discount_rules_dev` [7 cols!]).
+  - **Every single job in both `product_dev1` (3 jobs) and `product_dev2` (3 jobs) matches its own upstream Bronze catalog 100% and runs with zero errors!**
 
 ---
 
-### `T5` (Day 14) — Post-Release Sync: Team 1's Production Code Merges into `integration/team2`
-
-On Day 14, now that Team 1's code is live in Production (`main`), **Team 2 syncs `main` into `integration/team2`** before Team 2 prepares for its own UAT/Prod release:
-
-```powershell
-git checkout integration/team2
-git merge main --no-edit
-```
-
-- This brings Team 1's live Production code (`product_category` 7-column v2 + `product_supplier` notebooks and job) into `integration/team2` alongside Team 2's `product_inventory` 10-column v2 + `product_discount_rules` notebooks and job.
-- Because the files are separated by output table name, the merge completes cleanly with zero conflicts.
+### `T3` (Day 9) — Team 1 Promotes `dev/team1 → test/team1` (UAT on `product_uat1`)
+- Team 1 finishes Dev testing and merges **`dev/team1 → test/team1`**.
+- GitHub Actions (`deploy-test-team1`) deploys Team 1's 3 jobs to `anoop-test` targeting **`product_uat1`**.
+- Team 1 runs UAT validation on `product_uat1.silver` and `product_uat1.gold` (`product_category` 7 cols, `product_inventory` 7 cols, `product_supplier` 6 cols).
 
 ---
 
-### `T6` (Day 18) — Release 2: Team 2 Promotes to UAT (`test`) and Production (`main`)
+### `T4` (Day 12) — Release 1: Team 1 Promotes `test/team1 → main` (Production on `product_prod`)
+- Team 1 passes UAT and is approved to go to Production **without waiting for Team 2**:
+  1. Platform Team promotes Stream 1's Bronze changes (`product_category` 7 cols + `product_supplier` 6 cols) to `product_prod.bronze`.
+  2. Team 1 merges **`test/team1 → main`**.
+  3. GitHub Actions (`deploy-prod`) deploys `main` to `anoop-prod` targeting **`product_prod`** (creating `product_category_prod`, `product_inventory_prod`, and `product_supplier_prod` with no `team1_` prefix).
+- **Result in Production (`product_prod`) at `T4`**:
+  - `product_category` (7 cols v2), `product_inventory` (7 cols v1), and `product_supplier` (6 cols) are live in `product_prod.silver` and `product_prod.gold`!
+  - Team 2's unfinished Stream 2 work (`product_inventory` 10 cols + `product_discount_rules`) was never touched and remains isolated in `dev/team2`.
 
-On Day 18, Team 2 receives business sign-off:
+---
 
-1. **Promotion to UAT (`integration/team2` → `test`)**:
-   - Team 2 merges `integration/team2` into `test` and validates against `product_uat2` in `anoop-test`.
-2. **Promotion to Production (`integration/team2` → `main`)**:
+### `T5` (Day 14) — Convergence: Stream 1 Bronze Converges into Stream 2 & Team 2 Syncs `main → integration/team2 → dev/team2`
+Now that Team 1's changes are live in Production (`main`):
+1. **Upstream Bronze Convergence**: The Platform Team syncs the new Production Bronze baseline (`product_category` 7 cols + `product_supplier` 6 cols) into Stream 2's Bronze (`product_dev2.bronze` and `product_uat2.bronze`). Now `product_dev2.bronze` and `product_uat2.bronze` have **all 4 tables** (`product_category` 7 cols, `product_inventory` 10 cols, `product_supplier` 6 cols, `product_discount_rules` 7 cols).
+2. **Downstream Code Convergence & Re-Test in Dev (`dev/team2`)**:
+   - Team 2 merges `main` into `integration/team2`, and then merges `integration/team2` into **`dev/team2`**:
+     ```powershell
+     git checkout integration/team2
+     git merge main --no-edit
+     git push origin integration/team2
+
+     git checkout dev/team2
+     git merge integration/team2 --no-edit
+     git push origin dev/team2
+     ```
+   - GitHub Actions (`deploy-dev-team2`) deploys the converged 4-table bundle to **`product_dev2`**, where Team 2 re-tests all 4 jobs in `anoop-dev` before going to UAT!
+
+---
+
+### `T6` (Day 18) — Release 2: Team 2 Promotes `dev/team2 → test/team2 → main`
+1. **UAT (`dev/team2 → test/team2`)**: Team 2 merges `dev/team2` into `test/team2`, deploying and validating all 4 jobs against `product_uat2` in `anoop-test`.
+2. **Production (`test/team2 → main`)**:
    - Platform Team promotes Stream 2's Bronze changes (`product_inventory` 10 cols + `product_discount_rules` 7 cols) to `product_prod.bronze`.
-   - Team 2 merges `integration/team2` into `main`.
-   - GitHub Actions (`sp-anoop-dbx-prod`) deploys `main` to `anoop-prod` (`product_prod`).
-   - **Production (`main` and `product_prod`) now runs all 4 tables (`product_category` v2, `product_inventory` v2, `product_supplier`, and `product_discount_rules`) with zero overwrites.**
-
----
-
-## 3. Complete Schema & Table Evolution Matrix (`T0` → `T6`)
-
-| Table Name | `T0` Baseline (All Catalogs) | `T1–T3` Stream 1 (`product_dev1` / `product_uat1`) | `T2–T3` Stream 2 (`product_dev2` / `product_uat2`) | `T4` Production Release 1 (`product_prod` — Team 1 Live) | `T6` Production Release 2 (`product_prod` — Both Teams Live) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`product_category`** | **5 cols (v1)**<br>`category_id`<br>`category_name`<br>`department`<br>`is_active`<br>`updated_at` | **7 cols (v2 - Team 1)**<br>`+ parent_category_id`<br>`+ gst_rate_pct` | **5 cols (v1)**<br>*(Bronze has 7c; Silver/Gold on Team 2 branch still v1 until T5 sync)* | **7 cols (v2 - Team 1)**<br>`+ parent_category_id`<br>`+ gst_rate_pct` | **7 cols (v2)**<br>`+ parent_category_id`<br>`+ gst_rate_pct` |
-| **`product_inventory`** | **7 cols (v1)**<br>`sku_id`<br>`product_name`<br>`category_id`<br>`stock_qty`<br>`unit_cost_aud`<br>`warehouse_code`<br>`last_counted_at` | **7 cols (v1)**<br>*(Unchanged in Stream 1)* | **10 cols (v2 - Team 2)**<br>`+ reserved_qty`<br>`+ currency_code`<br>`+ reorder_threshold` | **7 cols (v1)**<br>*(Team 2 not in Prod yet)* | **10 cols (v2 - Team 2)**<br>`+ reserved_qty`<br>`+ currency_code`<br>`+ reorder_threshold` |
-| **`product_supplier`** | *(Does not exist)* | **6 cols (NEW - Team 1)**<br>`supplier_id`<br>`supplier_name`<br>`country`<br>`primary_category_id`<br>`lead_time_days`<br>`reliability_score` | *(Not in Stream 2)* | **6 cols (NEW - Team 1)** | **6 cols** |
-| **`product_discount_rules`** | *(Does not exist)* | *(Not in Stream 1)* | **7 cols (NEW - Team 2)**<br>`rule_id`<br>`category_id`<br>`promo_code`<br>`discount_pct`<br>`min_order_qty`<br>`valid_from`<br>`valid_to` | *(Does not exist — Team 2 not in Prod yet)* | **7 cols (NEW - Team 2)** |
+   - Team 2 merges **`test/team2 → main`**.
+   - GitHub Actions (`deploy-prod`) deploys all 4 jobs (`product_category_prod`, `product_inventory_prod`, `product_supplier_prod`, `product_discount_rules_prod`) to `anoop-prod` (`product_prod`).
+   - **All 4 tables (`product_category` 7c, `product_inventory` 10c, `product_supplier` 6c, `product_discount_rules` 7c) are now live in Production!**

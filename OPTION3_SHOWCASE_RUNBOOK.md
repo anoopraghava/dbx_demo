@@ -1,230 +1,174 @@
-# End-to-End Multi-Stream Showcase Runbook (Option 3)
+# Option 1 Showcase Runbook: Step-by-Step Team Execution Guide
 
-This document walks step by step through a concrete, end-to-end enterprise scenario using **Option 3 (Parameterized `databricks.yml` + Per-Team Integration Branches `integration/team1` & `integration/team2`)**, organized with numbered Medallion layer directories (`01_bronze`, `02_silver`, `03_gold`) and per-table job definitions.
+This runbook documents the complete, step-by-step showcase for **Option 1 (`feature/team* → integration/team* → dev/team* → test/team* → main`)**, where:
+1. **Stream 1 Bronze (`product_dev1.bronze`, `product_uat1.bronze`)** and **Stream 2 Bronze (`product_dev2.bronze`, `product_uat2.bronze`)** have different schemas before they converge.
+2. **Team 1 goes all the way to Production (`main`) first**, without waiting for Team 2.
+3. **Once Team 1 is in Production**, Stream 1 converges into Stream 2 (`main → integration/team2 → dev/team2`), re-tests on `product_dev2`, and then promotes `dev/team2 → test/team2 → main`.
 
-![End-to-End Multi-Stream Showcase](./images/option3_end_to_end_showcase.svg)
+![Option 1 Architecture](./images/option1_lane_branches.svg)
+![Option 1 Timeline](./images/multi_stream_timeline.svg)
 
 ---
 
-## 1. Repository & Folder Organization (Designed for Zero Friction)
+## 1. Repository & GitHub Branch Architecture
 
-To prevent multi-team collisions across notebooks, job definitions, and documentation, the repository is organized into four clean areas:
-
+### A. Folder Layout in `dbx_demo/`
 ```text
 dbx_demo/
-├── databricks.yml                                      # 1. Static bundle config (NEVER edited by feature teams)
-├── .github/
-│   └── workflows/
-│       └── deploy.yml                                  # 2. Automated CI/CD (Service Principals for dev, test, main)
-├── resources/                                          # 3. One Job YAML per table/pipeline (prevents YAML merge conflicts!)
-│   ├── product_category.job.yml                        #    Chains silver_product_category -> gold_product_category
-│   ├── product_inventory.job.yml                       #    Chains silver_product_inventory -> gold_product_inventory
-│   ├── product_supplier.job.yml                        #    Added by Team 1 (new file = 0 conflict)
-│   └── product_discount_rules.job.yml                  #    Added by Team 2 (new file = 0 conflict)
-├── src/                                                # 4. Numbered Medallion layer folders + output-table file names
-│   ├── 01_bronze/                                      #    Bronze layer notebooks (Platform Team / reference)
-│   │   ├── bronze_product_category.ipynb
-│   │   ├── bronze_product_inventory.ipynb
-│   │   ├── bronze_product_supplier.ipynb               #    Stream 1 upstream table
-│   │   └── bronze_product_discount_rules.ipynb         #    Stream 2 upstream table
-│   ├── 02_silver/                                      #    Silver layer notebooks (named silver_<table>.ipynb)
-│   │   ├── silver_product_category.ipynb
-│   │   ├── silver_product_inventory.ipynb
-│   │   ├── silver_product_supplier.ipynb               #    Added by Team 1
-│   │   └── silver_product_discount_rules.ipynb         #    Added by Team 2
-│   └── 03_gold/                                        #    Gold layer notebooks (named gold_<table>.ipynb)
-│       ├── gold_product_category.ipynb
-│       ├── gold_product_inventory.ipynb
-│       ├── gold_product_supplier.ipynb                 #    Added by Team 1
-│       └── gold_product_discount_rules.ipynb           #    Added by Team 2
-└── docs/                                               # 5. Architecture & Showcase documentation
-    ├── MULTI_STREAM_GIT_STRATEGY.md
-    ├── OPTION3_SHOWCASE_RUNBOOK.md
-    └── images/
+├── databricks.yml                                      # Static config (NEVER edited by feature teams)
+├── .github/workflows/deploy.yml                        # Deploys dev/team1, dev/team2, test/team1, test/team2, main
+├── resources/                                          # One Job YAML per table (0 YAML merge conflicts)
+│   ├── product_category.job.yml                        #   Baseline (5 cols -> Team 1 updates to 7 cols)
+│   ├── product_inventory.job.yml                       #   Baseline (7 cols -> Team 2 updates to 10 cols)
+│   ├── product_supplier.job.yml                        #   Added by Team 1 (6 cols)
+│   └── product_discount_rules.job.yml                  #   Added by Team 2 (7 cols)
+└── src/
+    ├── 01_bronze/                                      # Platform Team Bronze reference
+    ├── 02_silver/                                      # Silver notebooks (named silver_<table>.ipynb)
+    │   ├── silver_product_category.ipynb
+    │   ├── silver_product_inventory.ipynb
+    │   ├── silver_product_supplier.ipynb               #   Added by Team 1
+    │   └── silver_product_discount_rules.ipynb         #   Added by Team 2
+    └── 03_gold/                                        # Gold notebooks (named gold_<table>.ipynb)
+        ├── gold_product_category.ipynb
+        ├── gold_product_inventory.ipynb
+        ├── gold_product_supplier.ipynb                 #   Added by Team 1
+        └── gold_product_discount_rules.ipynb           #   Added by Team 2
 ```
 
-### Why This Folder Structure Eliminates Team Collisions
+### B. 1-to-1 Branch-to-Catalog Mapping in GitHub Actions (`.github/workflows/deploy.yml`)
 
-1. **`src/01_bronze/`, `src/02_silver/`, `src/03_gold/` with `<layer>_<table_name>.ipynb`**:
-   - Folders sort naturally in every IDE (`01_bronze` → `02_silver` → `03_gold`), following the exact data lineage direction.
-   - Because every notebook is named after the **output table** it produces (`silver_product_category.ipynb`, `gold_product_category.ipynb`), a `git status` or Pull Request diff immediately shows which exact table and layer a team is touching.
-2. **One Job YAML per Table in `resources/` (`resources/<table_name>.job.yml`)**:
-   - A common hidden conflict point in DAB projects is putting all tasks into one giant `resources/medallion_job.job.yml` file—when Team 1 adds a task at the bottom and Team 2 adds a different task at the bottom, Git flags a YAML merge conflict.
-   - Because `databricks.yml` uses `include: - resources/*.yml`, splitting `resources/` into **one `.job.yml` file per table** (`product_category.job.yml`, `product_inventory.job.yml`, `product_supplier.job.yml`, `product_discount_rules.job.yml`) means adding a new table pipeline is 100% additive (new files only, zero edits to existing YAML files).
-3. **Static `databricks.yml`**:
-   - Uses `${var.team}` in `dev` and `test` `root_path` (`.../.bundle/${bundle.name}/${var.team}/${bundle.target}`) and omits `${var.team}` in `prod` (`.../.bundle/${bundle.name}/prod`). Neither team ever edits `databricks.yml`.
-
----
-
-## 2. The End-to-End Scenario: Upstream Bronze Changes + Two Teams Releasing at Different Times
-
-### Starting Baseline in Production (`main` & `product_prod`)
-In Production (`product_prod`), only the two core tables exist:
-- **`01_bronze` (`product_prod.bronze`)**: `bronze.product_category` and `bronze.product_inventory`.
-- **Downstream Code on `main`**:
-  - `src/02_silver/silver_product_category.ipynb` & `src/03_gold/gold_product_category.ipynb` (`resources/product_category.job.yml`)
-  - `src/02_silver/silver_product_inventory.ipynb` & `src/03_gold/gold_product_inventory.ipynb` (`resources/product_inventory.job.yml`)
+| Git Branch | Triggered GitHub Actions Job | Service Principal Used | Target Workspace & Catalog | Job Name Prefix |
+| :--- | :--- | :--- | :--- | :--- |
+| **`dev/team1`** | `deploy-dev-team1` | `sp-anoop-dbx-dev` | `anoop-dev` → **`product_dev1`** | `team1_` |
+| **`dev/team2`** | `deploy-dev-team2` | `sp-anoop-dbx-dev` | `anoop-dev` → **`product_dev2`** | `team2_` |
+| **`test/team1`** | `deploy-test-team1` | `sp-anoop-dbx-test` | `anoop-test` → **`product_uat1`** | `team1_` |
+| **`test/team2`** | `deploy-test-team2` | `sp-anoop-dbx-test` | `anoop-test` → **`product_uat2`** | `team2_` |
+| **`main`** | `deploy-prod` | `sp-anoop-dbx-prod` | `anoop-prod` → **`product_prod`** | *(None — e.g. `product_category_prod`)* |
 
 ---
 
-### Upstream Changes in `01_bronze` (Landed by Platform Team in Lower Environments)
+## 2. Step-by-Step Showcase Execution (`T0` → `T6`)
 
-Two parallel business initiatives start in Dev (`anoop-dev`) and UAT (`anoop-test`):
-
-1. **Stream 1 Upstream Bronze Changes (`product_dev1.bronze` & `product_uat1.bronze`)**:
-   - **Schema Evolution on `bronze.product_category`** (`01_bronze/bronze_product_category.ipynb`): Upstream source adds a new column to `product_category`.
-   - **New Table `bronze.product_supplier`** (`01_bronze/bronze_product_supplier.ipynb`): Platform Team lands the new supplier table in Stream 1 (`product_dev1.bronze` and `product_uat1.bronze`).
-2. **Stream 2 Upstream Bronze Changes (`product_dev2.bronze` & `product_uat2.bronze`)**:
-   - **Schema Evolution on `bronze.product_inventory`** (`01_bronze/bronze_product_inventory.ipynb`): Upstream source adds `available_qty`, `reserved_qty`, `currency_code`, and `reorder_threshold` to `product_inventory`.
-   - **New Table `bronze.product_discount_rules`** (`01_bronze/bronze_product_discount_rules.ipynb`): Platform Team lands the new discount rules table in Stream 2 (`product_dev2.bronze` and `product_uat2.bronze`).
-
----
-
-## 3. Step-by-Step Team Execution Walkthrough
-
-### Step 1: Initialize the Integration Branches from `main`
-At the start of the sprint, both teams create their integration branches from `main`:
-
-```powershell
-git checkout main
-git checkout -b integration/team1
-git push -u origin integration/team1
-
-git checkout main
-git checkout -b integration/team2
-git push -u origin integration/team2
-```
+### `T0`: Initial Baseline State
+At `T0`, all branches (`main`, `integration/team1`, `integration/team2`, `dev/team1`, `dev/team2`, `test/team1`, `test/team2`) start at the `T0` baseline:
+- **In `product_dev1`, `product_dev2`, `product_uat1`, `product_uat2`, and `product_prod`**:
+  - `silver` and `gold` have only the 2 baseline v1 tables: `product_category` (**5 cols**) and `product_inventory` (**7 cols**).
+- **In `bronze` (Upstream changes already landed by Platform Team in lower environments)**:
+  - **`product_dev1.bronze` & `product_uat1.bronze` (Stream 1)**: `product_category` (**7 cols v2**), `product_inventory` (**7 cols v1**), `product_supplier` (**6 cols NEW**).
+  - **`product_dev2.bronze` & `product_uat2.bronze` (Stream 2)**: `product_category` (**5 cols v1**), `product_inventory` (**10 cols v2**), `product_discount_rules` (**7 cols NEW**).
+  - **`product_prod.bronze` (Prod)**: `product_category` (**5 cols v1**), `product_inventory` (**7 cols v1**).
 
 ---
 
-### Step 2: Team 1 Develops Downstream Changes for Stream 1 (`feature/team1-* → integration/team1`)
-To consume the Stream 1 upstream Bronze changes in `product_dev1.bronze`:
-1. Team 1 branches **`feature/team1-supplier-and-category`** from `integration/team1`.
-2. Team 1 updates/creates only the files for its tables (simple copy from `bronze → silver` and `silver → gold`):
-   - **Modified:**
-     - `src/02_silver/silver_product_category.ipynb`
-     - `src/03_gold/gold_product_category.ipynb`
-   - **Added (New Files):**
-     - `src/02_silver/silver_product_supplier.ipynb`
-     - `src/03_gold/gold_product_supplier.ipynb`
-     - `resources/product_supplier.job.yml`
-3. Team 1 validates and tests locally from the feature branch using their personal CLI profile (`--profile anoop-dev --var="team=team1" --var="catalog=product_dev1"`), then destroys the personal deployment (`databricks bundle destroy`).
-4. Team 1 merges the feature branch into **`integration/team1`**:
+### `T1`: Team 1 Develops Stream 1 Changes & Promotes to `dev/team1` (`product_dev1`)
+
+1. **Feature to Integration (`feature/team1-supplier-and-category → integration/team1`)**:
+   - Team 1 branches `feature/team1-supplier-and-category` from `integration/team1`.
+   - Updates `02_silver/silver_product_category.ipynb` & `03_gold/gold_product_category.ipynb` to select **7 columns** (`+ "parent_category_id"`, `+ "gst_rate_pct"`).
+   - Creates `02_silver/silver_product_supplier.ipynb`, `03_gold/gold_product_supplier.ipynb`, and `resources/product_supplier.job.yml` (**6 columns**).
+   - Merges `feature/team1-supplier-and-category` into **`integration/team1`**.
+2. **Integration to Dev (`integration/team1 → dev/team1`)**:
    ```powershell
-   git checkout integration/team1
-   git merge feature/team1-supplier-and-category --no-edit
-   git push origin integration/team1
-   ```
-
----
-
-### Step 3: Team 2 Develops Downstream Changes for Stream 2 (`feature/team2-* → integration/team2`)
-In parallel, to consume the Stream 2 upstream Bronze changes in `product_dev2.bronze`:
-1. Team 2 branches **`feature/team2-discounts-and-inventory`** from `integration/team2`.
-2. Team 2 updates/creates only the files for its tables:
-   - **Modified:**
-     - `src/02_silver/silver_product_inventory.ipynb`
-     - `src/03_gold/gold_product_inventory.ipynb`
-   - **Added (New Files):**
-     - `src/02_silver/silver_product_discount_rules.ipynb`
-     - `src/03_gold/gold_product_discount_rules.ipynb`
-     - `resources/product_discount_rules.job.yml`
-3. Team 2 validates and tests locally using `--profile anoop-dev --var="team=team2" --var="catalog=product_dev2"`, then destroys the personal deployment.
-4. Team 2 merges the feature branch into **`integration/team2`**:
-   ```powershell
-   git checkout integration/team2
-   git merge feature/team2-discounts-and-inventory --no-edit
-   git push origin integration/team2
-   ```
-
----
-
-### Step 4: Both Teams Merge into `dev` (Continuous Integration in `anoop-dev`)
-Both teams merge their integration branches into the shared **`dev`** branch:
-
-```powershell
-git checkout dev
-git merge integration/team1 --no-edit
-git merge integration/team2 --no-edit
-git push origin dev
-```
-
-#### What Happens on GitHub and in Databricks (`anoop-dev`):
-1. **Zero Overwrites & Zero Conflicts in Git (`dev` branch)**:
-   - Look at the files touched by each team:
-     - **Team 1**: `*_product_category.ipynb`, `*_product_supplier.ipynb`, `resources/product_supplier.job.yml`
-     - **Team 2**: `*_product_inventory.ipynb`, `*_product_discount_rules.ipynb`, `resources/product_discount_rules.job.yml`
-   - Not a single file path overlaps. Both teams' notebooks and job definitions coexist cleanly on `dev`.
-2. **Parallel Job Deployment in `anoop-dev`**:
-   - Pushing `dev` triggers GitHub Actions (`sp-anoop-dbx-dev`), deploying:
-     - **Lane 1 (`.../.bundle/product_data_platform/team1/dev`)** → writes to `product_dev1.silver` & `product_dev1.gold`.
-     - **Lane 2 (`.../.bundle/product_data_platform/team2/dev`)** → writes to `product_dev2.silver` & `product_dev2.gold`.
-
----
-
-### Step 5: Release 1 — Team 1 Goes to UAT (`test`) and Production (`main`) FIRST
-Business decides **Team 1 (Stream 1)** must go live to Production today, while **Team 2 (Stream 2)** remains in `dev`.
-
-1. **Team 1 Promotes `integration/team1` → `test` (UAT)**:
-   ```powershell
-   git checkout test
+   git checkout dev/team1
    git merge integration/team1 --no-edit
-   git push origin test
+   git push origin dev/team1
    ```
-   - Because we merged **`integration/team1`** (not `dev`) into `test`, only Team 1's `product_category` updates and `product_supplier` files are on `test`. Team 2's `product_inventory` and `product_discount_rules` changes are **not** on `test`.
-   - GitHub Actions (`sp-anoop-dbx-test`) deploys to `anoop-test` (`product_uat1`).
-
-2. **Platform Team Promotes Stream 1 Bronze to `product_prod.bronze` & Team 1 Promotes `integration/team1` → `main` (Prod)**:
-   - Platform Team applies Stream 1's upstream Bronze changes (`bronze.product_category` new column + `bronze.product_supplier`) to `product_prod.bronze`.
-   - Team 1 merges **`integration/team1` → `main`**:
-     ```powershell
-     git checkout main
-     git merge integration/team1 --no-edit
-     git push origin main
-     ```
-   - GitHub Actions (`sp-anoop-dbx-prod`) deploys `main` to the single Production bundle location (`.../.bundle/product_data_platform/prod` → `product_prod`).
+3. **What to Showcase in `anoop-dev` at `T1`**:
+   - GitHub Actions deploys **`dev/team1`** strictly to **`product_dev1`**.
+   - Team 1 has **3 jobs** (`team1_product_category_dev`, `team1_product_inventory_dev`, `team1_product_supplier_dev`).
+   - Running Team 1's jobs updates `product_dev1.silver` & `gold` to: `product_category (7 cols)`, `product_inventory (7 cols)`, `product_supplier (6 cols)`.
+   - **Team 2 (`product_dev2`) is completely untouched** (still 2 jobs: `product_category (5 cols)`, `product_inventory (7 cols)`).
 
 ---
 
-### Step 6: Sync Team 1's Production Code into Team 2's Integration Branch (`main → integration/team2`)
-Now that Team 1's code is live in Production (`main`), **Team 2 merges `main` into `integration/team2`** before Team 2 promotes to UAT (`test`) or Production (`main`):
+### `T2`: Team 2 Develops Stream 2 Changes in Parallel & Promotes to `dev/team2` (`product_dev2`)
+
+1. **Feature to Integration (`feature/team2-discounts-and-inventory → integration/team2`)**:
+   - Team 2 branches `feature/team2-discounts-and-inventory` from `integration/team2`.
+   - Updates `02_silver/silver_product_inventory.ipynb` & `03_gold/gold_product_inventory.ipynb` to select **10 columns** (`+ "reserved_qty"`, `+ "currency_code"`, `+ "reorder_threshold"`).
+   - Creates `02_silver/silver_product_discount_rules.ipynb`, `03_gold/gold_product_discount_rules.ipynb`, and `resources/product_discount_rules.job.yml` (**7 columns**).
+   - Merges `feature/team2-discounts-and-inventory` into **`integration/team2`**.
+2. **Integration to Dev (`integration/team2 → dev/team2`)**:
+   ```powershell
+   git checkout dev/team2
+   git merge integration/team2 --no-edit
+   git push origin dev/team2
+   ```
+3. **What to Showcase in `anoop-dev` at `T2`**:
+   - GitHub Actions deploys **`dev/team2`** strictly to **`product_dev2`**.
+   - Team 2 has **3 jobs** (`team2_product_category_dev`, `team2_product_inventory_dev`, `team2_product_discount_rules_dev`).
+   - Notice that `team2_product_category_dev` still selects **5 columns** (matching `product_dev2.bronze.product_category`'s 5 columns!), while `team2_product_inventory_dev` selects **10 columns** and `team2_product_discount_rules_dev` selects **7 columns**!
+   - **Zero jobs fail in either lane because `dev/team1` and `dev/team2` each match their own stream's Bronze catalog!**
+
+---
+
+### `T3`: Team 1 Promotes `dev/team1 → test/team1` (UAT on `product_uat1`)
 
 ```powershell
-git checkout integration/team2
-git merge main --no-edit
-git push origin integration/team2
+git checkout test/team1
+git merge dev/team1 --no-edit
+git push origin test/team1
 ```
-
-- `integration/team2` now has Team 1's live Production files (`*_product_category.ipynb` + `*_product_supplier.ipynb` + `resources/product_supplier.job.yml`) alongside Team 2's files (`*_product_inventory.ipynb` + `*_product_discount_rules.ipynb` + `resources/product_discount_rules.job.yml`).
-- Because the files are modularized by layer (`02_silver/`, `03_gold/`) and table name (`resources/<table>.job.yml`), `git merge main` finishes with **zero merge conflicts**.
+- GitHub Actions deploys `test/team1` to `anoop-test` (`product_uat1`).
+- Team 1 runs and verifies `team1_product_category_test` (7 cols) and `team1_product_supplier_test` (6 cols) in `product_uat1.silver` & `gold`.
 
 ---
 
-### Step 7: Release 2 — Team 2 Promotes to UAT (`test`) and Production (`main`)
-Once Team 2 completes validation:
+### `T4`: Release 1 — Team 1 Promotes `test/team1 → main` (Production on `product_prod`)
 
-1. **Team 2 Promotes `integration/team2` → `test` (UAT)**:
-   ```powershell
-   git checkout test
-   git merge integration/team2 --no-edit
-   git push origin test
-   ```
-2. **Platform Team Promotes Stream 2 Bronze to `product_prod.bronze` & Team 2 Promotes `integration/team2` → `main` (Prod)**:
+1. **Platform Team Promotes Stream 1 Bronze to `product_prod.bronze`**:
+   - `product_prod.bronze` receives Stream 1's `product_category` (7 cols) and `product_supplier` (6 cols), while `product_inventory` remains 7 cols (v1).
+2. **Team 1 Merges `test/team1 → main`**:
    ```powershell
    git checkout main
-   git merge integration/team2 --no-edit
+   git merge test/team1 --no-edit
    git push origin main
    ```
-   - Production (`main` and `product_prod`) now runs the complete combined baseline + Team 1 (Release 1) + Team 2 (Release 2) without a single overwrite or rollback.
+3. **What to Showcase in `anoop-prod` at `T4`**:
+   - GitHub Actions deploys `main` to `anoop-prod` (`product_prod`).
+   - Production now has **3 jobs** (no `team1_` prefix): `product_category_prod`, `product_inventory_prod`, `product_supplier_prod`.
+   - `product_prod.silver` & `gold` now have `product_category (7 cols)`, `product_inventory (7 cols v1)`, and `product_supplier (6 cols)`.
+   - **Team 1 went to Production without waiting for Team 2, and none of Team 2's code leaked into Production!**
 
 ---
 
-## 4. End-to-End File State Summary Across Branches
+### `T5`: Convergence — Stream 1 Converges into Stream 2 & Team 2 Syncs `main → integration/team2 → dev/team2`
 
-| Stage | Git Action | Files on `dev` | Files on `test` (UAT) | Files on `main` (Prod) |
-| :--- | :--- | :--- | :--- | :--- |
-| **Start** | Baseline initialized | `product_category` (v1)<br>`product_inventory` (v1) | `product_category` (v1)<br>`product_inventory` (v1) | `product_category` (v1)<br>`product_inventory` (v1) |
-| **Parallel Dev** | `integration/team1 → dev`<br>`integration/team2 → dev` | `product_category` **(v2 - Team 1)**<br>`product_supplier` **(NEW - Team 1)**<br>`product_inventory` **(v2 - Team 2)**<br>`product_discount_rules` **(NEW - Team 2)** | `product_category` (v1)<br>`product_inventory` (v1) | `product_category` (v1)<br>`product_inventory` (v1) |
-| **Release 1 (Team 1 First)** | `integration/team1 → test`<br>`integration/team1 → main` | Baseline + Team 1 + Team 2 | `product_category` **(v2 - Team 1)**<br>`product_supplier` **(NEW - Team 1)**<br>`product_inventory` (v1) | `product_category` **(v2 - Team 1)**<br>`product_supplier` **(NEW - Team 1)**<br>`product_inventory` (v1) |
-| **Post-Release Sync** | `main → integration/team2` | Baseline + Team 1 + Team 2 | Baseline + Team 1 | Baseline + Team 1 |
-| **Release 2 (Team 2 Second)** | `integration/team2 → test`<br>`integration/team2 → main` | Baseline + Team 1 + Team 2 | **All 4 Tables (v2)** | **All 4 Tables (v2)** |
+1. **Upstream Bronze Convergence (`product_dev2.bronze` & `product_uat2.bronze`)**:
+   - Now that Stream 1 is live in Production, the Platform Team syncs Stream 1's Bronze changes (`product_category` 7 cols + `product_supplier` 6 cols) into `product_dev2.bronze` and `product_uat2.bronze`.
+2. **Downstream Code Sync (`main → integration/team2 → dev/team2`)**:
+   ```powershell
+   git checkout integration/team2
+   git merge main --no-edit
+   git push origin integration/team2
+
+   git checkout dev/team2
+   git merge integration/team2 --no-edit
+   git push origin dev/team2
+   ```
+3. **What to Showcase at `T5`**:
+   - `git merge main` into `integration/team2` succeeds with **0 merge conflicts**.
+   - Pushing `dev/team2` deploys all **4 jobs** (`team2_product_category_dev` [7 cols], `team2_product_inventory_dev` [10 cols], `team2_product_supplier_dev` [6 cols], `team2_product_discount_rules_dev` [7 cols]) to `product_dev2`, where Team 2 re-tests the combined codebase in Dev!
+
+---
+
+### `T6`: Release 2 — Team 2 Promotes `dev/team2 → test/team2 → main`
+
+1. **Promote to UAT (`dev/team2 → test/team2`)**:
+   ```powershell
+   git checkout test/team2
+   git merge dev/team2 --no-edit
+   git push origin test/team2
+   ```
+2. **Promote to Production (`test/team2 → main`)**:
+   - Platform Team promotes Stream 2's Bronze changes (`product_inventory` 10 cols + `product_discount_rules` 7 cols) to `product_prod.bronze`.
+   - Team 2 merges `test/team2` into `main`:
+     ```powershell
+     git checkout main
+     git merge test/team2 --no-edit
+     git push origin main
+     ```
+3. **Final State in Production (`product_prod` & `main`) at `T6`**:
+   - Production (`anoop-prod`) now runs all **4 jobs** (`product_category_prod`, `product_inventory_prod`, `product_supplier_prod`, `product_discount_rules_prod`).
+   - `product_prod.silver` & `gold` contain all **4 tables** on their latest schemas (`product_category` 7 cols, `product_inventory` 10 cols, `product_supplier` 6 cols, `product_discount_rules` 7 cols).

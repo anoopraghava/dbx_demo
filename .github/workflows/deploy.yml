@@ -1,101 +1,139 @@
-name: Deploy Databricks Asset Bundle (dev / test / main -> prod)
+name: Deploy Databricks Asset Bundle (Option 1 — Lane Branches to Dev / Test / Prod)
 
 on:
   push:
     branches:
-      - dev
-      - test
+      - dev/team1
+      - dev/team2
+      - test/team1
+      - test/team2
       - main
   workflow_dispatch:
     inputs:
-      target:
-        description: "Manual target override (dev, test, prod)"
+      branch_lane:
+        description: "Manual deployment lane (dev/team1, dev/team2, test/team1, test/team2, main)"
         required: true
-        default: "dev"
+        default: "dev/team1"
         type: choice
         options:
-          - dev
-          - test
-          - prod
+          - dev/team1
+          - dev/team2
+          - test/team1
+          - test/team2
+          - main
 
 jobs:
   # ---------------------------------------------------------------------------
-  # 1. Merge / Push to 'dev' branch -> Deploys BOTH Lane 1 & Lane 2 in anoop-dev
-  #    Uses GitHub Environment: dev (Service Principal: sp-anoop-dbx-dev)
+  # 1A. Merge / Push to 'dev/team1' -> Deploys Stream 1 to anoop-dev (product_dev1)
+  #     Uses GitHub Environment: dev (Service Principal: sp-anoop-dbx-dev)
   # ---------------------------------------------------------------------------
-  deploy-dev:
-    name: Deploy to Dev (${{ matrix.lane.team }} -> ${{ matrix.lane.catalog }})
+  deploy-dev-team1:
+    name: Deploy Dev Lane 1 (team1 -> product_dev1)
     if: >-
-      (github.event_name == 'push' && github.ref_name == 'dev') ||
-      (github.event_name == 'workflow_dispatch' && inputs.target == 'dev')
+      (github.event_name == 'push' && github.ref_name == 'dev/team1') ||
+      (github.event_name == 'workflow_dispatch' && inputs.branch_lane == 'dev/team1')
     runs-on: ubuntu-latest
     environment: dev
-    strategy:
-      matrix:
-        lane:
-          - team: team1
-            catalog: product_dev1
-          - team: team2
-            catalog: product_dev2
     steps:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@main
-      - name: Validate & Deploy Bundle (dev - ${{ matrix.lane.team }})
+      - name: Validate & Deploy Bundle (dev/team1 -> product_dev1)
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
           ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
           ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
         run: |
-          databricks bundle validate -t dev --var="team=${{ matrix.lane.team }}" --var="catalog=${{ matrix.lane.catalog }}"
-          databricks bundle deploy -t dev --var="team=${{ matrix.lane.team }}" --var="catalog=${{ matrix.lane.catalog }}"
+          databricks bundle validate -t dev --var="team=team1" --var="catalog=product_dev1"
+          databricks bundle deploy   -t dev --var="team=team1" --var="catalog=product_dev1"
 
   # ---------------------------------------------------------------------------
-  # 2. Merge / Push to 'test' branch -> Deploys BOTH Lane 1 & Lane 2 in anoop-test
-  #    Uses GitHub Environment: test (Service Principal: sp-anoop-dbx-test)
+  # 1B. Merge / Push to 'dev/team2' -> Deploys Stream 2 to anoop-dev (product_dev2)
+  #     Uses GitHub Environment: dev (Service Principal: sp-anoop-dbx-dev)
   # ---------------------------------------------------------------------------
-  deploy-test:
-    name: Deploy to Test / UAT (${{ matrix.lane.team }} -> ${{ matrix.lane.catalog }})
+  deploy-dev-team2:
+    name: Deploy Dev Lane 2 (team2 -> product_dev2)
     if: >-
-      (github.event_name == 'push' && github.ref_name == 'test') ||
-      (github.event_name == 'workflow_dispatch' && inputs.target == 'test')
+      (github.event_name == 'push' && github.ref_name == 'dev/team2') ||
+      (github.event_name == 'workflow_dispatch' && inputs.branch_lane == 'dev/team2')
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Validate & Deploy Bundle (dev/team2 -> product_dev2)
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+          ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+          ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+        run: |
+          databricks bundle validate -t dev --var="team=team2" --var="catalog=product_dev2"
+          databricks bundle deploy   -t dev --var="team=team2" --var="catalog=product_dev2"
+
+  # ---------------------------------------------------------------------------
+  # 2A. Merge / Push to 'test/team1' -> Deploys Stream 1 to anoop-test (product_uat1)
+  #     Uses GitHub Environment: test (Service Principal: sp-anoop-dbx-test)
+  # ---------------------------------------------------------------------------
+  deploy-test-team1:
+    name: Deploy Test / UAT Lane 1 (team1 -> product_uat1)
+    if: >-
+      (github.event_name == 'push' && github.ref_name == 'test/team1') ||
+      (github.event_name == 'workflow_dispatch' && inputs.branch_lane == 'test/team1')
     runs-on: ubuntu-latest
     environment: test
-    strategy:
-      matrix:
-        lane:
-          - team: team1
-            catalog: product_uat1
-          - team: team2
-            catalog: product_uat2
     steps:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@main
-      - name: Validate & Deploy Bundle (test - ${{ matrix.lane.team }})
+      - name: Validate & Deploy Bundle (test/team1 -> product_uat1)
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
           ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
           ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
         run: |
-          databricks bundle validate -t test --var="team=${{ matrix.lane.team }}" --var="catalog=${{ matrix.lane.catalog }}"
-          databricks bundle deploy -t test --var="team=${{ matrix.lane.team }}" --var="catalog=${{ matrix.lane.catalog }}"
+          databricks bundle validate -t test --var="team=team1" --var="catalog=product_uat1"
+          databricks bundle deploy   -t test --var="team=team1" --var="catalog=product_uat1"
 
   # ---------------------------------------------------------------------------
-  # 3. Merge / Push to 'main' branch -> Deploys Single Lane in anoop-prod
+  # 2B. Merge / Push to 'test/team2' -> Deploys Stream 2 to anoop-test (product_uat2)
+  #     Uses GitHub Environment: test (Service Principal: sp-anoop-dbx-test)
+  # ---------------------------------------------------------------------------
+  deploy-test-team2:
+    name: Deploy Test / UAT Lane 2 (team2 -> product_uat2)
+    if: >-
+      (github.event_name == 'push' && github.ref_name == 'test/team2') ||
+      (github.event_name == 'workflow_dispatch' && inputs.branch_lane == 'test/team2')
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - name: Validate & Deploy Bundle (test/team2 -> product_uat2)
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+          ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+          ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+        run: |
+          databricks bundle validate -t test --var="team=team2" --var="catalog=product_uat2"
+          databricks bundle deploy   -t test --var="team=team2" --var="catalog=product_uat2"
+
+  # ---------------------------------------------------------------------------
+  # 3. Merge / Push to 'main' -> Deploys Single Production Lane (product_prod)
   #    Uses GitHub Environment: prod (Service Principal: sp-anoop-dbx-prod)
   # ---------------------------------------------------------------------------
   deploy-prod:
-    name: Deploy to Prod (product_prod)
+    name: Deploy Production (main -> product_prod)
     if: >-
       (github.event_name == 'push' && github.ref_name == 'main') ||
-      (github.event_name == 'workflow_dispatch' && inputs.target == 'prod')
+      (github.event_name == 'workflow_dispatch' && inputs.branch_lane == 'main')
     runs-on: ubuntu-latest
     environment: prod
     steps:
       - uses: actions/checkout@v4
       - uses: databricks/setup-cli@main
-      - name: Validate & Deploy Bundle (prod)
+      - name: Validate & Deploy Bundle (main -> product_prod)
         env:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
           ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
@@ -103,4 +141,4 @@ jobs:
           ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
         run: |
           databricks bundle validate -t prod --var="catalog=product_prod"
-          databricks bundle deploy -t prod --var="catalog=product_prod"
+          databricks bundle deploy   -t prod --var="catalog=product_prod"
