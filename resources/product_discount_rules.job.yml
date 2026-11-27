@@ -1,8 +1,8 @@
-resources:
+﻿resources:
   jobs:
     product_discount_rules_job:
       name: "${var.job_prefix}product_discount_rules_${bundle.target}"
-      performance_target: STANDARD
+      performance_target: PERFORMANCE_OPTIMIZED
       tags:
         aidevkit_project: "ai-dev-kit"
         table: "product_discount_rules"
@@ -22,3 +22,4 @@ resources:
             notebook_path: ../src/03_gold/gold_product_discount_rules.ipynb
             base_parameters:
               catalog: "${var.catalog}"
+
